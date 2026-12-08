@@ -18,7 +18,8 @@ import { updatedCatalogAssets } from "@/lib/catalog-updates";
 import { fetchWithCatalogSnapshot } from "@/lib/catalog-snapshot";
 import { BrandDocList, brandDocsQuery } from "@/components/BrandDocs";
 import { Button } from "@/components/ui/button";
-import { allPylontechDocuments, PYLONTECH_FAMILIES, type PylontechFamilyId, type PylontechModel } from "@/lib/pylontech-families";
+import { allPylontechDocuments, PYLONTECH_FAMILIES, type PylontechModel } from "@/lib/pylontech-families";
+import { allHithiumDocuments, HITHIUM_FAMILIES, hithiumModel, type HithiumModel } from "@/lib/hithium-families";
 const logo = { url: "/actes-logo.png" };
 // Version corrected covers so saved catalog lists and browser caches cannot reuse old images.
 const correctedCoverIds = new Set([
@@ -99,13 +100,22 @@ function Index() {
   const search = useServerFn(searchCatalogs);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string | null>(null);
-  const [family, setFamily] = useState<PylontechFamilyId | null>(null);
-  const [model, setModel] = useState<PylontechModel | null>(null);
-  const selectedFamily = PYLONTECH_FAMILIES.find((f) => f.id === family) ?? null;
-  const docsBrand = cat === "Pylontech";
-  const { data: brandDocs = [], isPending: docsPending, isError: docsError, refetch: retryDocs } = useQuery({ ...brandDocsQuery, enabled: docsBrand });
-  const modelDocs = useMemo(() => model ? allPylontechDocuments(brandDocs,
-    filterByLang(data.catalogs, lang).map((c) => ({ ...c, url: updatedCatalogAssets[c.id]?.file ?? `/catalogs/${c.id}.pdf`, cover: coverSource(c) })), model) : [], [brandDocs, model, data.catalogs, lang]);
+  const [family, setFamily] = useState<string | null>(null);
+  const [model, setModel] = useState<string | null>(null);
+  const isPylontech = cat === "Pylontech";
+  const isHithium = cat === "HiTHIUM";
+  const docsBrand = isPylontech || isHithium;
+  const langCatalogs = useMemo(() => filterByLang(data.catalogs, lang).map((c) => ({ ...c, url: updatedCatalogAssets[c.id]?.file ?? `/catalogs/${c.id}.pdf`, cover: coverSource(c) })), [data.catalogs, lang]);
+  // HiTHIUM shows only families/models that have documents in the selected language.
+  const families: readonly { id: string; label: string; models: readonly string[] }[] = isHithium
+    ? HITHIUM_FAMILIES.map((f) => ({ ...f, models: f.models.filter((m) => langCatalogs.some((c) => hithiumModel(c.title) === m)) })).filter((f) => f.models.length)
+    : PYLONTECH_FAMILIES;
+  const selectedFamily = families.find((f) => f.id === family) ?? null;
+  const { data: brandDocs = [], isPending: pylPending, isError: pylError, refetch: retryDocs } = useQuery({ ...brandDocsQuery, enabled: isPylontech });
+  const docsPending = isPylontech && pylPending;
+  const docsError = isPylontech && pylError;
+  const modelDocs = useMemo(() => !model ? [] : isHithium ? allHithiumDocuments(langCatalogs, model as HithiumModel)
+    : allPylontechDocuments(brandDocs, langCatalogs, model as PylontechModel), [brandDocs, model, langCatalogs, isHithium]);
   const visibleDocs = modelDocs.filter((d) => !q.trim() || norm(`${d.title} ${d.product}`).includes(norm(q.trim())));
   const showGrid = !docsBrand;
   const [fuzzy, setFuzzy] = useState<string[]>([]);
@@ -205,21 +215,21 @@ function Index() {
           {selectedFamily && (
             <nav className="flex items-center justify-center gap-1 text-xs text-muted-foreground" aria-label="المسار">
               <button onClick={() => (model ? setModel(null) : setFamily(null))} className="rounded-full border border-border px-2.5 py-1 hover:text-primary">‹ رجوع</button>
-              <button onClick={() => { setFamily(null); setModel(null); }} className="px-1 hover:text-primary">Pylontech</button>
+              <button onClick={() => { setFamily(null); setModel(null); }} className="px-1 hover:text-primary">{cat}</button>
               <span>›</span>
               <button onClick={() => setModel(null)} className="px-1 hover:text-primary">{selectedFamily.label}</button>
               {model && <><span>›</span><span dir="ltr" className="font-bold text-foreground">{model}</span></>}
             </nav>
           )}
           {!selectedFamily && (
-            <div className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center" aria-label="عائلات Pylontech">
-              {PYLONTECH_FAMILIES.map((f) => (
+            <div className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center" aria-label={`عائلات ${cat}`}>
+              {families.map((f) => (
                 <Button key={f.id} size="sm" variant="outline" className="shrink-0" onClick={() => { setFamily(f.id); setModel(null); }}>{f.label}</Button>
               ))}
             </div>
           )}
           {selectedFamily && !model && (
-            <div dir="ltr" className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center" aria-label="موديلات Pylontech">
+            <div dir="ltr" className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center" aria-label={`موديلات ${cat}`}>
               {selectedFamily.models.map((m) => (
                 <Button key={m} size="sm" variant="outline" className="shrink-0" onClick={() => setModel(m)}>{m}</Button>
               ))}
