@@ -11,3 +11,11 @@ describe("suntech capacity matching", () => {
     expect(suntechModels({ title: "Suntech Module Manual", keywords: "installation manual, C72/Nsh+, D66-Nsh+" })).toEqual(["580-600W", "700-735W"]);
   });
 });
+
+describe("suntech warranty", () => {
+  it("attaches the 2026 global warranty to both power ranges", async () => {
+    const { allSuntechDocuments } = await import("@/lib/suntech-families");
+    for (const m of ["580-600W", "700-735W"] as const)
+      expect(allSuntechDocuments([], m).filter((d) => d.doc_type === "warranty")).toHaveLength(1);
+  });
+});
