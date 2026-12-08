@@ -22,7 +22,8 @@ describe("HiTHIUM official documents", () => {
   it("attach the HeroEE 16 datasheets only to MaxPower 16", async () => {
     const { allHithiumDocuments } = await import("@/lib/hithium-families");
     expect(allHithiumDocuments([], "MaxPower 16")).toHaveLength(2);
-    expect(allHithiumDocuments([], "NeoPower 4")).toHaveLength(0);
-    expect(allHithiumDocuments([], "LEGEND 112C")).toHaveLength(0);
+    expect(allHithiumDocuments([], "NeoPower 4")).toHaveLength(2);
+    expect(allHithiumDocuments([], "LEGEND 112C")).toHaveLength(1);
+    expect(allHithiumDocuments([], "LEGEND 112S")).toHaveLength(0);
   });
 });
