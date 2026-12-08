@@ -1,5 +1,17 @@
 import type { BrandDoc } from "@/lib/brand-docs";
 import { isManual } from "@/lib/catalog-manuals";
+import pdfMay from "@/assets/brand-docs/hithium/heroee16-2026-05.pdf.asset.json";
+import coverMay from "@/assets/brand-docs/hithium/heroee16-2026-05.webp.asset.json";
+import pdfOct from "@/assets/brand-docs/hithium/heroee16-2026-10.pdf.asset.json";
+import coverOct from "@/assets/brand-docs/hithium/heroee16-2026-10.webp.asset.json";
+
+/** Official hithium.com files whose content names the model explicitly. */
+export const HITHIUM_OFFICIAL_DOCS: BrandDoc[] = [
+  { id: "hithium-heroee16-2026-10", doc_type: "datasheet", product: "MaxPower 16", title: "HeroEE 16 — Datasheet 2026-10 (16–240kWh)", language: "en",
+    url: "https://cn.hithium.com/bocupload/2026/10/14/17919551493351rbeku.pdf", asset_url: pdfOct.url, cover: coverOct.url, page_count: 2, supported_models: ["HeroEE 16"] },
+  { id: "hithium-heroee16-2026-05", doc_type: "datasheet", product: "MaxPower 16", title: "HeroEE 16 — Datasheet 2026-05 (UL 1973 / UL 9540A)", language: "en",
+    url: "https://www.hithium.com/bocupload/2026/05/25/17796982052285gyd2k.pdf", asset_url: pdfMay.url, cover: coverMay.url, page_count: 2, supported_models: ["HeroEE 16"] },
+];
 
 /** Grouping mirrors HiTHIUM / HeroEE official product classification. */
 export const HITHIUM_FAMILIES = [
@@ -26,6 +38,7 @@ export function allHithiumDocuments(
   catalogs: { id: string; title: string; keywords: string; language: string; url: string; cover: string | null }[],
   model: HithiumModel,
 ): BrandDoc[] {
-  return catalogs.filter((c) => hithiumModel(c.title) === model)
-    .map((c) => ({ id: c.id, catalog_id: c.id, title: c.title, language: c.language, url: c.url, cover: c.cover, product: model, doc_type: isManual(c) ? "manual" : "datasheet" }));
+  const official = HITHIUM_OFFICIAL_DOCS.filter((d) => d.supported_models?.some((m) => hithiumModel(m) === model));
+  return [...catalogs.filter((c) => hithiumModel(c.title) === model)
+    .map((c) => ({ id: c.id, catalog_id: c.id, title: c.title, language: c.language, url: c.url, cover: c.cover, product: model, doc_type: isManual(c) ? "manual" : "datasheet" })), ...official];
 }

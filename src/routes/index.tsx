@@ -108,7 +108,7 @@ function Index() {
   const langCatalogs = useMemo(() => filterByLang(data.catalogs, lang).map((c) => ({ ...c, url: updatedCatalogAssets[c.id]?.file ?? `/catalogs/${c.id}.pdf`, cover: coverSource(c) })), [data.catalogs, lang]);
   // HiTHIUM shows only families/models that have documents in the selected language.
   const families: readonly { id: string; label: string; models: readonly string[] }[] = isHithium
-    ? HITHIUM_FAMILIES.map((f) => ({ ...f, models: f.models.filter((m) => langCatalogs.some((c) => hithiumModel(c.title) === m)) })).filter((f) => f.models.length)
+    ? HITHIUM_FAMILIES.map((f) => ({ ...f, models: f.models.filter((m) => allHithiumDocuments(langCatalogs, m).length > 0) })).filter((f) => f.models.length)
     : PYLONTECH_FAMILIES;
   const selectedFamily = families.find((f) => f.id === family) ?? null;
   const { data: brandDocs = [], isPending: pylPending, isError: pylError, refetch: retryDocs } = useQuery({ ...brandDocsQuery, enabled: isPylontech });
