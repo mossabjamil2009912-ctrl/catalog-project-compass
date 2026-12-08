@@ -9,6 +9,10 @@ import neoDs from "@/assets/brand-docs/hithium/neopower4-datasheet.pdf.asset.jso
 import neoDsCover from "@/assets/brand-docs/hithium/neopower4-datasheet.webp.asset.json";
 import neoUm from "@/assets/brand-docs/hithium/neopower4-manual.pdf.asset.json";
 import neoUmCover from "@/assets/brand-docs/hithium/neopower4-manual.webp.asset.json";
+import instPdf from "@/assets/brand-docs/hithium/heroee16-install-manual.pdf.asset.json";
+import instCover from "@/assets/brand-docs/hithium/heroee16-install-manual.webp.asset.json";
+import warPdf from "@/assets/brand-docs/hithium/heroee16-warranty.pdf.asset.json";
+import warCover from "@/assets/brand-docs/hithium/heroee16-warranty.webp.asset.json";
 import legendDs from "@/assets/brand-docs/hithium/legend112c-datasheet.pdf.asset.json";
 import legendDsCover from "@/assets/brand-docs/hithium/legend112c-datasheet.webp.asset.json";
 
@@ -18,6 +22,10 @@ export const HITHIUM_OFFICIAL_DOCS: BrandDoc[] = [
     url: "https://cn.hithium.com/bocupload/2026/10/14/17919551493351rbeku.pdf", asset_url: pdfOct.url, cover: coverOct.url, page_count: 2, supported_models: ["HeroEE 16"] },
   { id: "hithium-heroee16-2026-05", doc_type: "datasheet", product: "MaxPower 16", title: "HeroEE 16 — Datasheet 2026-05 (16–256kWh, UL 1973 / UL 9540A)", language: "en",
     url: "https://www.hithium.com/bocupload/2026/05/25/17796982052285gyd2k.pdf", asset_url: pdfMay.url, cover: coverMay.url, page_count: 2, supported_models: ["HeroEE 16"] },
+  { id: "hithium-heroee16-install-manual", doc_type: "manual", product: "MaxPower 16", title: "HeroEE 16 — Installation & Operation Manual V1.0", language: "en",
+    url: "https://cdn.shopify.com/s/files/1/0249/3507/1834/files/hithium_bat_heroee-16_manual-install_au_en_v1.0_20260501.pdf", asset_url: instPdf.url, cover: instCover.url, page_count: 34, supported_models: ["HeroEE 16"] },
+  { id: "hithium-heroee16-warranty", doc_type: "warranty", product: "MaxPower 16", title: "HeroEE 16 — Limited Warranty Terms (5-year product, 10-year performance)", language: "en",
+    url: "https://eshraq.com.sa/wp-content/uploads/2026/11/HITHIUM-Saudi-Arabia-Warranty-Terms-20260820.pdf", asset_url: warPdf.url, cover: warCover.url, page_count: 4, supported_models: ["HeroEE 16"] },
   { id: "hithium-neopower4-datasheet", doc_type: "datasheet", product: "NeoPower 4", title: "HeroEE NeoPower 4 — Datasheet (12.8V 314Ah)", language: "en",
     url: "https://solar.com.bd/wp-content/uploads/assets/files/hithium-heroee-neopower-4-l12314es-datasheet.pdf", asset_url: neoDs.url, cover: neoDsCover.url, page_count: 2, supported_models: ["NeoPower 4"] },
   { id: "hithium-neopower4-manual", doc_type: "manual", product: "NeoPower 4", title: "HeroEE L12314 (NeoPower 4) — User Manual V1.0", language: "en",
