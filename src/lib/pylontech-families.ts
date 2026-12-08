@@ -1,5 +1,6 @@
 import { docFile, type BrandDoc } from "@/lib/brand-docs";
 import { isManual } from "@/lib/catalog-manuals";
+import { uniqueDocuments } from "@/lib/document-list";
 
 export const PYLONTECH_FAMILIES = [
   { id: "rv12", label: "RV12", description: "بطاريات 12V", models: ["RV12100CH", "RV12200", "RV12314"] },
@@ -45,12 +46,13 @@ export function allPylontechDocuments(
   model: PylontechModel,
 ): BrandDoc[] {
   const selected = docsForPylontechModel(docs, model);
-  const sheets: BrandDoc[] = catalogs.filter((c) => pylontechModel(c.title) === model && !isManual(c)
+  const sheets: BrandDoc[] = catalogs.filter((c) => pylontechModel(c.title) === model
+    && !(isManual(c) && selected.some((d) => (d.doc_type === "manual" || d.doc_type === "guide") && d.language === c.language))
     && !selected.some((d) => d.catalog_id === c.id && d.language === c.language))
-    .map((c) => ({ id: c.id, catalog_id: c.id, title: c.title, language: c.language, url: c.url, cover: c.cover, product: model, doc_type: "datasheet" }));
+    .map((c) => ({ id: c.id, catalog_id: c.id, title: c.title, language: c.language, url: c.url, cover: c.cover, product: model, doc_type: isManual(c) ? "manual" : "datasheet" }));
   const seen = new Set<string>();
   const order = ["datasheet", "manual", "guide", "compatibility", "certificate", "warranty", "firmware"];
-  return [...selected, ...sheets].filter((d) => {
+  return uniqueDocuments([...selected, ...sheets]).filter((d) => {
     const key = docFile(d);
     if (seen.has(key)) return false;
     seen.add(key);

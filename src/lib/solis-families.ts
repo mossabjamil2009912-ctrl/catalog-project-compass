@@ -1,5 +1,6 @@
 import type { BrandDoc } from "@/lib/brand-docs";
 import { isManual } from "@/lib/catalog-manuals";
+import { mergeProductDocuments } from "@/lib/document-list";
 import m58 from "@/assets/brand-docs/solis/s58-manual.pdf.asset.json";
 import m58c from "@/assets/brand-docs/solis/s58-manual.webp.asset.json";
 import s58 from "@/assets/brand-docs/solis/s58-safety.pdf.asset.json";
@@ -97,6 +98,7 @@ export function allSolisDocuments(
   model: SolisModel,
 ): BrandDoc[] {
   const official = SOLIS_OFFICIAL_DOCS.filter((d) => d.supported_models?.some((m) => solisModel(m) === model));
-  return [...catalogs.filter((c) => solisModel(c.title) === model)
-    .map((c) => ({ id: c.id, catalog_id: c.id, title: c.title, language: c.language, url: c.url, cover: c.cover, product: model, doc_type: isManual(c) ? "manual" : "datasheet" })), ...official];
+  // The reviewed catalog sheet is V4.0; do not add the older official V3.8 alongside it.
+  return mergeProductDocuments(catalogs.filter((c) => solisModel(c.title) === model)
+    .map((c) => ({ id: c.id, catalog_id: c.id, title: c.title, language: c.language, url: c.url, cover: c.cover, product: model, doc_type: isManual(c) ? "manual" : "datasheet" })), official, true);
 }

@@ -6,6 +6,8 @@ import { docFile, reviewedManualsOnly, type BrandDoc } from "@/lib/brand-docs";
 import { PdfPages } from "@/components/PdfPages";
 import { isPdfSaved, loadPdfBytes } from "@/lib/pdf-cache";
 import { Button } from "@/components/ui/button";
+import { DocumentCover } from "@/components/DocumentCover";
+import { documentCoverSources } from "@/lib/document-list";
 
 export const brandDocsQuery = {
   queryKey: ["brand-docs", "pylontech", 4],
@@ -83,7 +85,7 @@ export function BrandDocList({ docs }: { docs: BrandDoc[] }) {
         <div key={d.id} className="flex items-center gap-2 py-3">
           <Button variant="ghost" onClick={() => setOpen(d)} aria-label={`فتح ${d.title}`} className="h-auto min-w-0 flex-1 justify-start gap-3 whitespace-normal px-1 py-2 text-start">
             <span className="flex h-16 w-12 shrink-0 items-center justify-center overflow-hidden rounded border border-border bg-muted">
-              {d.cover ? <img src={d.cover} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" /> : <FileText className="h-6 w-6 text-muted-foreground" />}
+              <DocumentCover sources={documentCoverSources(d)} className="h-full w-full object-contain" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="mb-1 block text-xs font-medium text-primary">{labels[d.doc_type] ?? "وثيقة"} · {d.language === "ar" ? "عربي" : d.language.toUpperCase()}</span>

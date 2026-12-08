@@ -35,7 +35,7 @@ use the editor.
 - Version corrected bundled cover URLs in the catalog presentation and use the same URL in the viewer; why: previously saved lists and browser caches must not display superseded covers.
 - Keep brand aliases and matching in src/lib/catalog-brands.ts; why: the UI and regression tests must use identical multilingual matching rules.
 - The language button is a strict two-state toggle (Arabic <-> English) with Arabic as the default; why: the user asked for only the two languages, never a combined "all" view.
-- Apply manual visibility through src/lib/catalog-manuals.ts before tab and search filters; why: one shared predicate keeps manual exclusivity consistent and testable.
+- Main navigation contains brands and All, not manual/storage tabs; keep manuals in All and matching product lists so removing tabs never removes access to files.
 - Keep replacement PDF/cover asset pointers in src/lib/catalog-updates.ts and key replacement PDF caches by immutable asset URL; why: saved catalog lists, bundled originals and offline caches must not override newer official files.
 - PDF downloads validate PDF bytes and fall back to bundled files only when the preferred URL fails; cache fallback files separately and count only confirmed cache writes, so missing imported assets cannot stall or falsely complete bulk saving.
 - Import reviewed OCR page text with scripts/repair_catalog_text.py and rebuild missing embeddings/profiles afterward; why: scanned manuals need searchable content without altering their original PDF appearance.
@@ -55,3 +55,4 @@ use the editor.
 - Deye uses the same family → model → documents drill-down; families, series matching and official manuals (deyeinverter.com, content-verified) in src/lib/deye-families.ts; why: one consistent flow per brand.
 - Li Power uses the same direct capacity → documents flow as Deye/Solis; capacity matching lives in src/lib/lipower-families.ts; why: one consistent flow per inverter brand.
 - Suntech uses the same direct capacity → documents flow; power-range matching in src/lib/suntech-families.ts; why: one consistent flow per brand.
+- Share reviewed document revision deduplication and local cover fallback candidates through document-list.ts and DocumentCover; why: all brands must preserve translations and distinct variants while avoiding duplicate/replaced sheets and broken imported covers.

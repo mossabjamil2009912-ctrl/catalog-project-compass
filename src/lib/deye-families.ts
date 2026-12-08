@@ -1,5 +1,6 @@
 import type { BrandDoc } from "@/lib/brand-docs";
 import { isManual } from "@/lib/catalog-manuals";
+import { mergeProductDocuments } from "@/lib/document-list";
 import d36m from "@/assets/brand-docs/deye/d36-manual.pdf.asset.json";
 import d36c from "@/assets/brand-docs/deye/d36-manual.webp.asset.json";
 import d76m from "@/assets/brand-docs/deye/d76-manual.pdf.asset.json";
@@ -92,6 +93,6 @@ export function allDeyeDocuments(
   model: DeyeModel,
 ): BrandDoc[] {
   const official = DEYE_OFFICIAL_DOCS.filter((d) => d.supported_models?.some((m) => deyeModel(m) === model));
-  return [...catalogs.filter((c) => deyeModel(c.title) === model)
-    .map((c) => ({ id: c.id, catalog_id: c.id, title: c.title, language: c.language, url: c.url, cover: c.cover, product: model, doc_type: isManual(c) ? "manual" : "datasheet" })), ...official];
+  return mergeProductDocuments(catalogs.filter((c) => deyeModel(c.title) === model)
+    .map((c) => ({ id: c.id, catalog_id: c.id, title: c.title, language: c.language, url: c.url, cover: c.cover, product: model, doc_type: isManual(c) ? "manual" : "datasheet" })), official);
 }

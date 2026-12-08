@@ -1,5 +1,6 @@
 import type { BrandDoc } from "@/lib/brand-docs";
 import { isManual } from "@/lib/catalog-manuals";
+import { mergeProductDocuments } from "@/lib/document-list";
 import pdfMay from "@/assets/brand-docs/hithium/heroee16-2026-05.pdf.asset.json";
 import coverMay from "@/assets/brand-docs/hithium/heroee16-2026-05.webp.asset.json";
 import pdfOct from "@/assets/brand-docs/hithium/heroee16-2026-10.pdf.asset.json";
@@ -15,7 +16,7 @@ import legendDsCover from "@/assets/brand-docs/hithium/legend112c-datasheet.webp
 export const HITHIUM_OFFICIAL_DOCS: BrandDoc[] = [
   { id: "hithium-heroee16-2026-10", doc_type: "datasheet", product: "MaxPower 16", title: "HeroEE 16 — Datasheet 2026-10 (16–240kWh)", language: "en",
     url: "https://cn.hithium.com/bocupload/2026/10/14/17919551493351rbeku.pdf", asset_url: pdfOct.url, cover: coverOct.url, page_count: 2, supported_models: ["HeroEE 16"] },
-  { id: "hithium-heroee16-2026-05", doc_type: "datasheet", product: "MaxPower 16", title: "HeroEE 16 — Datasheet 2026-05 (UL 1973 / UL 9540A)", language: "en",
+  { id: "hithium-heroee16-2026-05", doc_type: "datasheet", product: "MaxPower 16", title: "HeroEE 16 — Datasheet 2026-05 (16–256kWh, UL 1973 / UL 9540A)", language: "en",
     url: "https://www.hithium.com/bocupload/2026/05/25/17796982052285gyd2k.pdf", asset_url: pdfMay.url, cover: coverMay.url, page_count: 2, supported_models: ["HeroEE 16"] },
   { id: "hithium-neopower4-datasheet", doc_type: "datasheet", product: "NeoPower 4", title: "HeroEE NeoPower 4 — Datasheet (12.8V 314Ah)", language: "en",
     url: "https://solar.com.bd/wp-content/uploads/assets/files/hithium-heroee-neopower-4-l12314es-datasheet.pdf", asset_url: neoDs.url, cover: neoDsCover.url, page_count: 2, supported_models: ["NeoPower 4"] },
@@ -51,6 +52,6 @@ export function allHithiumDocuments(
   model: HithiumModel,
 ): BrandDoc[] {
   const official = HITHIUM_OFFICIAL_DOCS.filter((d) => d.supported_models?.some((m) => hithiumModel(m) === model));
-  return [...catalogs.filter((c) => hithiumModel(c.title) === model)
-    .map((c) => ({ id: c.id, catalog_id: c.id, title: c.title, language: c.language, url: c.url, cover: c.cover, product: model, doc_type: isManual(c) ? "manual" : "datasheet" })), ...official];
+  return mergeProductDocuments(catalogs.filter((c) => hithiumModel(c.title) === model)
+    .map((c) => ({ id: c.id, catalog_id: c.id, title: c.title, language: c.language, url: c.url, cover: c.cover, product: model, doc_type: isManual(c) ? "manual" : "datasheet" })), official);
 }

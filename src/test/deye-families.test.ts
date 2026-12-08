@@ -19,8 +19,12 @@ describe("Deye families", () => {
     expect(deyeModel("Deye 6-12K")).toBeNull();
     expect(deyeModel("Deye 2-6K")).toBeNull();
   });
-  it("gives each product its catalog plus its official manual", () => {
-    for (const f of DEYE_FAMILIES) for (const m of f.models) expect(allDeyeDocuments([cat(`Deye ${m}`)], m).length).toBeGreaterThanOrEqual(3);
+  it("gives each product one sheet and its official manual without a duplicate catalog", () => {
+    for (const f of DEYE_FAMILIES) for (const m of f.models) {
+      const docs = allDeyeDocuments([cat(`Deye ${m}`)], m);
+      expect(docs.filter((d) => d.doc_type === "datasheet")).toHaveLength(1);
+      expect(docs.filter((d) => d.doc_type === "manual")).toHaveLength(1);
+    }
   });
 });
 

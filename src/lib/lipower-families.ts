@@ -1,5 +1,6 @@
 import type { BrandDoc } from "@/lib/brand-docs";
 import { isManual } from "@/lib/catalog-manuals";
+import { uniqueDocuments } from "@/lib/document-list";
 
 /** Li Power hybrid inverters, listed directly by capacity (no family bar). */
 export const LIPOWER_FAMILIES = [
@@ -24,6 +25,6 @@ export function allLipowerDocuments(
   catalogs: { id: string; title: string; keywords: string; language: string; url: string; cover: string | null }[],
   model: LipowerModel,
 ): BrandDoc[] {
-  return catalogs.filter((c) => lipowerModel(c.title) === model)
-    .map((c) => ({ id: c.id, catalog_id: c.id, title: c.title, language: c.language, url: c.url, cover: c.cover, product: model, doc_type: isManual(c) ? "manual" : "datasheet" }));
+  return uniqueDocuments(catalogs.filter((c) => lipowerModel(c.title) === model)
+    .map((c) => ({ id: c.id, catalog_id: c.id, title: c.title, language: c.language, url: c.url, cover: c.cover, product: model, doc_type: isManual(c) ? "manual" : "datasheet" })));
 }

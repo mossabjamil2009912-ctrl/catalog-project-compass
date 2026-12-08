@@ -11,13 +11,14 @@ import { OfflineDownload } from "@/components/OfflineDownload";
 import { CatalogViewer } from "@/components/CatalogViewer";
 import { getCatalog, listCatalogs, searchCatalogs } from "@/lib/catalog.functions";
 import { filterByLang } from "@/lib/lang-filter";
-import { filterManualVisibility } from "@/lib/catalog-manuals";
 import { CATALOG_BRANDS as BRANDS, matchesCatalogBrand } from "@/lib/catalog-brands";
 import { getRecent, prefetchCatalog } from "@/lib/pdf-cache";
 import { updatedCatalogAssets } from "@/lib/catalog-updates";
 import { fetchWithCatalogSnapshot } from "@/lib/catalog-snapshot";
 import { BrandDocList, brandDocsQuery } from "@/components/BrandDocs";
 import { Button } from "@/components/ui/button";
+import { DocumentCover } from "@/components/DocumentCover";
+import { documentCoverSources } from "@/lib/document-list";
 import { allPylontechDocuments, PYLONTECH_FAMILIES, type PylontechModel } from "@/lib/pylontech-families";
 import { allSolisDocuments, SOLIS_FAMILIES, type SolisModel } from "@/lib/solis-families";
 import { allLipowerDocuments, LIPOWER_FAMILIES, type LipowerModel } from "@/lib/lipower-families";
@@ -83,8 +84,6 @@ function pairUp<T extends { id: string; title: string; language: string }>(list:
 }
 
 function Index() {
-  const MANUAL = "User Manual";
-  const STORAGE = "أنظمة التخزين";
   const LANG_KEY = "catalog-lang";
   const [lang, setLang] = useState<"ar" | "en">("ar");
   useEffect(() => {
@@ -171,12 +170,9 @@ function Index() {
 
   const allIds = useMemo(() => data.catalogs.map((c) => c.id), [data.catalogs]);
   const results = useMemo(() => {
-    let list = filterManualVisibility(filterByLang(data.catalogs, lang), cat === MANUAL);
+    let list = filterByLang(data.catalogs, lang);
     const brand = BRANDS.find((b) => b.name === cat);
-    if (cat === STORAGE) {
-      const sid = data.categories.find((x) => x.name === "أنظمة تخزين طاقة")?.id;
-      list = list.filter((c) => c.category_id === sid);
-    } else if (brand) {
+    if (brand) {
       list = list.filter((c) => matchesCatalogBrand(c, brand));
     }
     if (docsBrand) list = [];
@@ -227,8 +223,6 @@ function Index() {
             {b.name}
           </Chip>
         ))}
-        <Chip active={cat === STORAGE} onClick={() => setCat(STORAGE)}>{STORAGE}</Chip>
-        <Chip active={cat === MANUAL} onClick={() => setCat(MANUAL)}>{MANUAL}</Chip>
       </div>
       {docsBrand && (
         <section className="-mt-4 mb-6 space-y-3 border-b border-border pb-4">
@@ -271,13 +265,7 @@ function Index() {
             >
               <button type="button" onPointerEnter={() => prefetch(c.id)} onPointerDown={() => prefetch(c.id)} onClick={() => setOpenId(c.id)} className="block w-full text-right">
                 <div className="relative aspect-[3/4] bg-muted">
-                  {c.cover_url ? (
-                    <img src={coverThumb(c.id)} onError={(e) => { const el = e.currentTarget; const full = coverSource(c) ?? c.cover_url; if (full && el.dataset["fb"] !== "1") { el.dataset["fb"] = "1"; el.src = full; } else if (c.cover_url && el.getAttribute("src") !== c.cover_url) el.src = c.cover_url; }} alt={c.title} loading={i < 12 ? "eager" : "lazy"} fetchPriority={i < 4 ? "high" : "auto"} decoding="async" className="h-full w-full object-contain" />
-                  ) : (
-                    <div className="flex h-full items-center justify-center">
-                      <FileText className="h-12 w-12 text-muted-foreground" />
-                    </div>
-                  )}
+                  <DocumentCover sources={documentCoverSources({ id: c.id, cover: coverSource(c) })} alt={c.title} className="h-full w-full object-contain" />
                   <span className={`absolute right-2 top-2 rounded-full px-2.5 py-0.5 text-xs font-bold ${c.language === "en" ? "bg-blue-600 text-white" : "bg-destructive text-destructive-foreground"}`}>
                     {c.language === "en" ? "English" : "عربي"}
                   </span>
