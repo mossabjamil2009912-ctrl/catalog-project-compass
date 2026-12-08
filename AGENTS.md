@@ -54,3 +54,4 @@ use the editor.
 - Solis and Deye skip the family bar (capacities shown directly, user request); Solis uses the same family → model → documents drill-down; families/series matching and official files (solisinverters.com/solisstorage.com, content-verified) in src/lib/solis-families.ts; why: one consistent flow per brand.
 - Deye uses the same family → model → documents drill-down; families, series matching and official manuals (deyeinverter.com, content-verified) in src/lib/deye-families.ts; why: one consistent flow per brand.
 - Li Power uses the same direct capacity → documents flow as Deye/Solis; capacity matching lives in src/lib/lipower-families.ts; why: one consistent flow per inverter brand.
+- Suntech uses the same direct capacity → documents flow; power-range matching in src/lib/suntech-families.ts; why: one consistent flow per brand.

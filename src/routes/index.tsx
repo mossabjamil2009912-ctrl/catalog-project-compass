@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { allPylontechDocuments, PYLONTECH_FAMILIES, type PylontechModel } from "@/lib/pylontech-families";
 import { allSolisDocuments, SOLIS_FAMILIES, type SolisModel } from "@/lib/solis-families";
 import { allLipowerDocuments, LIPOWER_FAMILIES, type LipowerModel } from "@/lib/lipower-families";
+import { allSuntechDocuments, SUNTECH_FAMILIES, type SuntechModel } from "@/lib/suntech-families";
 import { allDeyeDocuments, DEYE_FAMILIES, type DeyeModel } from "@/lib/deye-families";
 import { allHithiumDocuments, HITHIUM_FAMILIES, hithiumModel, type HithiumModel } from "@/lib/hithium-families";
 const logo = { url: "/actes-logo.png" };
@@ -110,10 +111,13 @@ function Index() {
   const isSolis = cat === "Solis";
   const isDeye = cat === "Deye";
   const isLipower = cat === "Li Power";
-  const docsBrand = isPylontech || isHithium || isSolis || isDeye || isLipower;
+  const isSuntech = cat === "Suntech";
+  const docsBrand = isPylontech || isHithium || isSolis || isDeye || isLipower || isSuntech;
   const langCatalogs = useMemo(() => filterByLang(data.catalogs, lang).map((c) => ({ ...c, url: updatedCatalogAssets[c.id]?.file ?? `/catalogs/${c.id}.pdf`, cover: coverSource(c) })), [data.catalogs, lang]);
   // HiTHIUM shows only families/models that have documents in the selected language.
-  const families: readonly { id: string; label: string; models: readonly string[] }[] = isLipower
+  const families: readonly { id: string; label: string; models: readonly string[] }[] = isSuntech
+    ? SUNTECH_FAMILIES.map((f) => ({ ...f, models: f.models.filter((m) => allSuntechDocuments(langCatalogs, m).length > 0) })).filter((f) => f.models.length)
+    : isLipower
     ? LIPOWER_FAMILIES.map((f) => ({ ...f, models: f.models.filter((m) => allLipowerDocuments(langCatalogs, m).length > 0) })).filter((f) => f.models.length)
     : isDeye
     ? DEYE_FAMILIES.map((f) => ({ ...f, models: f.models.filter((m) => allDeyeDocuments(langCatalogs, m).length > 0) })).filter((f) => f.models.length)
@@ -123,15 +127,15 @@ function Index() {
     ? HITHIUM_FAMILIES.map((f) => ({ ...f, models: f.models.filter((m) => allHithiumDocuments(langCatalogs, m).length > 0) })).filter((f) => f.models.length)
     : PYLONTECH_FAMILIES;
   // Inverter brands (Deye, Solis) skip the family bar and list capacities directly.
-  const flatModels = isSolis || isDeye || isLipower;
+  const flatModels = isSolis || isDeye || isLipower || isSuntech;
   const selectedFamily = flatModels
     ? (families.length ? { id: "all", label: "", models: families.flatMap((f) => f.models) } : null)
     : families.find((f) => f.id === family) ?? null;
   const { data: brandDocs = [], isPending: pylPending, isError: pylError, refetch: retryDocs } = useQuery({ ...brandDocsQuery, enabled: isPylontech });
   const docsPending = isPylontech && pylPending;
   const docsError = isPylontech && pylError;
-  const modelDocs = useMemo(() => !model ? [] : isLipower ? allLipowerDocuments(langCatalogs, model as LipowerModel) : isDeye ? allDeyeDocuments(langCatalogs, model as DeyeModel) : isSolis ? allSolisDocuments(langCatalogs, model as SolisModel) : isHithium ? allHithiumDocuments(langCatalogs, model as HithiumModel)
-    : allPylontechDocuments(brandDocs, langCatalogs, model as PylontechModel), [brandDocs, model, langCatalogs, isHithium, isSolis, isDeye, isLipower]);
+  const modelDocs = useMemo(() => !model ? [] : isSuntech ? allSuntechDocuments(langCatalogs, model as SuntechModel) : isLipower ? allLipowerDocuments(langCatalogs, model as LipowerModel) : isDeye ? allDeyeDocuments(langCatalogs, model as DeyeModel) : isSolis ? allSolisDocuments(langCatalogs, model as SolisModel) : isHithium ? allHithiumDocuments(langCatalogs, model as HithiumModel)
+    : allPylontechDocuments(brandDocs, langCatalogs, model as PylontechModel), [brandDocs, model, langCatalogs, isHithium, isSolis, isDeye, isLipower, isSuntech]);
   const visibleDocs = modelDocs.filter((d) => !q.trim() || norm(`${d.title} ${d.product}`).includes(norm(q.trim())));
   const showGrid = !docsBrand;
   const [fuzzy, setFuzzy] = useState<string[]>([]);

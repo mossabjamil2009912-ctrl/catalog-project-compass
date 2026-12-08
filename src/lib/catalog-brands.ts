@@ -1,5 +1,5 @@
 export const CATALOG_BRANDS = [
-  { name: "Suntech", terms: ["suntech", "سانتك"] },
+  { name: "Suntech", terms: ["suntech", "سانتك", "سنتك", "سن تك", "صن تك"] },
   { name: "Li Power", terms: ["li power", "lipower", "لي باور", "ليو باور", "ليباور", "لايباور", "ليبور", "bz4024"] },
   { name: "Deye", terms: ["deye", "داي"] },
   { name: "Solis", terms: ["solis", "سوليس"] },
