@@ -5,7 +5,7 @@ export const PYLONTECH_FAMILIES = [
   { id: "rv12", label: "RV12", description: "بطاريات 12V", models: ["RV12100CH", "RV12200", "RV12314"] },
   { id: "residential", label: "البطاريات السكنية", description: "Fidus · UF5000", models: ["UF5000", "Fidus 5.12kWh", "Fidus Plus 16kWh"] },
   { id: "commercial", label: "الأنظمة التجارية والجهد العالي", description: "ReefMagic · PowerCube", models: ["ReefMagic", "M1C", "M1D", "M5A-64", "M5A-180"] },
-  { id: "hybrid", label: "الأنظمة الهجينة", description: "أنظمة متكاملة", models: ["A300-HY", "L260-HY"] },
+  { id: "hybrid", label: "الأنظمة المتكاملة", description: "أنظمة متكاملة", models: ["A300-HY", "L260-HY"] },
 ] as const;
 
 export type PylontechFamilyId = (typeof PYLONTECH_FAMILIES)[number]["id"];
