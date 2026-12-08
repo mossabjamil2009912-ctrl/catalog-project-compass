@@ -8,7 +8,7 @@ export const DOC_TYPES = [
 // Pylontech publishes no separate warranty or firmware files, so they have no button.
 export type DocType = (typeof DOC_TYPES)[number]["id"] | "warranty" | "firmware";
 
-export type BrandDoc = { id: string; doc_type: string; product: string; title: string; language: string; url: string; asset_url?: string; cover?: string | null; verified_full_manual?: boolean; supported_models?: string[]; page_count?: number; source_page?: string };
+export type BrandDoc = { id: string; doc_type: string; product: string; title: string; language: string; url: string; asset_url?: string; cover?: string | null; verified_full_manual?: boolean; supported_models?: string[]; page_count?: number; source_page?: string; catalog_id?: string };
 
 /** Once reviewed manuals exist, do not mix in unrelated company models or quick guides. */
 export function reviewedManualsOnly(docs: BrandDoc[]): BrandDoc[] {

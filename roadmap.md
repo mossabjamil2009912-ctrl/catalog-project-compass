@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Audit official Pylontech documents for all stocked models, restore 42 PDFs/covers, associate verified shared files, and show named product documents without type tabs; 13-model mobile/desktop browsing and PDF viewing verified
 - [x] Group stocked Pylontech products into five families, with model-specific catalogs and documents; 21 tests and mobile/desktop family selection + PDF viewing verified
 - [x] Prepare embedded mode: remove stale app-shell worker, bypass snapshots/PDF caches, refresh queries, normalize response cookies, test and prepare publication
 - [x] Repair bulk offline saving and report unavailable PDFs
@@ -28,4 +29,4 @@
 - [ ] Repeat official document buttons for Deye, Solis, HiTHIUM, Li Power, Suntech
 
 - [x] Add four verified missing Pylontech manuals and classify three existing full manuals; seven saved PDFs and offline A300 viewing verified
-- [ ] Complete remaining stocked-product full manuals: L260-HY (not OMNI), M1D full operation manual, M5A-64, RV12100CH, RV12200, RV12314 (blocked on verified exact-model PDFs; RV12200 download source denies access)
+- [ ] Complete remaining stocked-product full manuals: L260-HY (not OMNI), M1D full operation manual, RV12100CH, RV12200, RV12314 (blocked on verified exact-model manufacturer PDFs; M1D product instructions are available, and the reviewed M5 manual now covers M5A-64)

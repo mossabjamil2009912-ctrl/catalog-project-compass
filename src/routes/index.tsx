@@ -17,9 +17,8 @@ import { getRecent, prefetchCatalog } from "@/lib/pdf-cache";
 import { updatedCatalogAssets } from "@/lib/catalog-updates";
 import { fetchWithCatalogSnapshot } from "@/lib/catalog-snapshot";
 import { BrandDocList, brandDocsQuery } from "@/components/BrandDocs";
-import { DOC_TYPES, type DocType } from "@/lib/brand-docs";
 import { Button } from "@/components/ui/button";
-import { docsForPylontechModel, PYLONTECH_FAMILIES, pylontechModel, type PylontechFamilyId, type PylontechModel } from "@/lib/pylontech-families";
+import { allPylontechDocuments, PYLONTECH_FAMILIES, type PylontechFamilyId, type PylontechModel } from "@/lib/pylontech-families";
 const logo = { url: "/actes-logo.png" };
 // Version corrected covers so saved catalog lists and browser caches cannot reuse old images.
 const correctedCoverIds = new Set([
@@ -100,15 +99,15 @@ function Index() {
   const search = useServerFn(searchCatalogs);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string | null>(null);
-  const [docType, setDocType] = useState<DocType>("datasheet");
   const [family, setFamily] = useState<PylontechFamilyId | null>(null);
   const [model, setModel] = useState<PylontechModel | null>(null);
   const selectedFamily = PYLONTECH_FAMILIES.find((f) => f.id === family) ?? null;
   const docsBrand = cat === "Pylontech";
-  const { data: brandDocs = [] } = useQuery({ ...brandDocsQuery, enabled: docsBrand });
-  const modelDocs = useMemo(() => (model ? docsForPylontechModel(brandDocs, model) : []), [brandDocs, model]);
+  const { data: brandDocs = [], isPending: docsPending, isError: docsError, refetch: retryDocs } = useQuery({ ...brandDocsQuery, enabled: docsBrand });
+  const modelDocs = useMemo(() => model ? allPylontechDocuments(brandDocs,
+    filterByLang(data.catalogs, lang).map((c) => ({ ...c, url: updatedCatalogAssets[c.id]?.file ?? `/catalogs/${c.id}.pdf`, cover: coverSource(c) })), model) : [], [brandDocs, model, data.catalogs, lang]);
   const visibleDocs = modelDocs.filter((d) => !q.trim() || norm(`${d.title} ${d.product}`).includes(norm(q.trim())));
-  const showGrid = !docsBrand || (!!model && docType === "datasheet");
+  const showGrid = !docsBrand;
   const [fuzzy, setFuzzy] = useState<string[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
   const fetchCatalog = useServerFn(getCatalog);
@@ -142,7 +141,7 @@ function Index() {
 
   const allIds = useMemo(() => data.catalogs.map((c) => c.id), [data.catalogs]);
   const results = useMemo(() => {
-    let list = filterManualVisibility(filterByLang(data.catalogs, lang), cat === MANUAL || (docsBrand && docType === "manual"));
+    let list = filterManualVisibility(filterByLang(data.catalogs, lang), cat === MANUAL);
     const brand = BRANDS.find((b) => b.name === cat);
     if (cat === STORAGE) {
       const sid = data.categories.find((x) => x.name === "أنظمة تخزين طاقة")?.id;
@@ -150,7 +149,7 @@ function Index() {
     } else if (brand) {
       list = list.filter((c) => matchesCatalogBrand(c, brand));
     }
-    if (docsBrand) list = model ? list.filter((c) => pylontechModel(c.title) === model) : [];
+    if (docsBrand) list = [];
     if (!q.trim()) return pairUp(list);
     const words = norm(q).split(/\s+/).filter(Boolean);
     const direct = list.filter((c) => {
@@ -160,7 +159,7 @@ function Index() {
     if (direct.length) return pairUp(direct, true);
     const extra = fuzzy.map((id) => list.find((c) => c.id === id)).filter(Boolean);
     return pairUp(extra as typeof list, true);
-  }, [data.catalogs, q, cat, fuzzy, lang, docsBrand, docType, model]);
+  }, [data.catalogs, q, cat, fuzzy, lang, docsBrand]);
 
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-4 pb-28 pt-4">
@@ -194,7 +193,7 @@ function Index() {
       <div className="mb-8 flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:justify-center">
         <Chip active={!cat} onClick={() => setCat(null)}>الكل</Chip>
         {BRANDS.map((b) => (
-          <Chip key={b.name} active={cat === b.name} onClick={() => { setCat(b.name); setDocType("datasheet"); setFamily(null); setModel(null); }}>
+          <Chip key={b.name} active={cat === b.name} onClick={() => { setCat(b.name); setFamily(null); setModel(null); }}>
             {b.name}
           </Chip>
         ))}
@@ -222,26 +221,10 @@ function Index() {
           {selectedFamily && !model && (
             <div dir="ltr" className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center" aria-label="موديلات Pylontech">
               {selectedFamily.models.map((m) => (
-                <Button key={m} size="sm" variant="outline" className="shrink-0" onClick={() => { setModel(m); setDocType("datasheet"); }}>{m}</Button>
+                <Button key={m} size="sm" variant="outline" className="shrink-0" onClick={() => setModel(m)}>{m}</Button>
               ))}
             </div>
           )}
-        {model && (
-        <div dir="ltr" className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center" aria-label="Pylontech document types">
-          {DOC_TYPES.map((t) => (
-            <Button
-              key={t.id}
-              size="sm"
-              variant={docType === t.id ? "default" : "outline"}
-              onClick={() => setDocType(t.id)}
-              aria-pressed={docType === t.id}
-              className="shrink-0 text-xs"
-            >
-              {t.label} ({t.id === "datasheet" && docType === "datasheet" && results.length ? results.length : modelDocs.filter((d) => d.doc_type === t.id).length})
-            </Button>
-          ))}
-        </div>
-        )}
         </section>
       )}
 
@@ -251,7 +234,7 @@ function Index() {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {(docsBrand && docType === "manual" ? [] : results).map((c, i) => (
+          {results.map((c, i) => (
             <div
               key={c.id}
               className="group relative overflow-hidden rounded-2xl border border-border bg-card transition hover:-translate-y-1 hover:border-primary hover:shadow-glow"
@@ -289,9 +272,9 @@ function Index() {
           ))}
         </div>
       )}
-      {docsBrand && model && !(docType === "datasheet" && results.length > 0) && (
-        <BrandDocList key={`${model}-${docType}`} docs={visibleDocs} type={docType} selectedModel={model} />
-      )}
+      {docsBrand && model && (docsPending ? <p className="py-8 text-center text-sm text-muted-foreground">جارٍ تحميل الوثائق…</p>
+        : docsError ? <div className="py-8 text-center"><p className="mb-3 text-sm text-muted-foreground">تعذر تحميل الوثائق.</p><Button variant="outline" onClick={() => retryDocs()}>إعادة المحاولة</Button></div>
+        : <BrandDocList key={model} docs={visibleDocs} />)}
       <CatalogViewer id={openId} cover={openCover} onClose={() => setOpenId(null)} />
     </main>
   );

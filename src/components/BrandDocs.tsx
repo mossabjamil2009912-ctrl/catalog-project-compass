@@ -2,15 +2,15 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Download, FileText, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
-import { docFile, docsFor, productsFor, reviewedManualsOnly, type BrandDoc } from "@/lib/brand-docs";
+import { docFile, reviewedManualsOnly, type BrandDoc } from "@/lib/brand-docs";
 import { PdfPages } from "@/components/PdfPages";
 import { isPdfSaved, loadPdfBytes } from "@/lib/pdf-cache";
 import { Button } from "@/components/ui/button";
 
 export const brandDocsQuery = {
-  queryKey: ["brand-docs", "pylontech", 3],
+  queryKey: ["brand-docs", "pylontech", 4],
   queryFn: async (): Promise<BrandDoc[]> => {
-    const response = await fetch("/brand-docs/pylontech.json?v=3", { cache: "no-store" });
+    const response = await fetch("/brand-docs/pylontech.json?v=4", { cache: "no-store" });
     if (!response.ok) throw new Error("تعذر تحميل الوثائق");
     return reviewedManualsOnly(await response.json());
   },
@@ -26,9 +26,9 @@ function SaveButton({ doc }: { doc: BrandDoc }) {
     catch { setState("idle"); toast.error("تعذر حفظ الملف"); }
   };
   return (
-    <button onClick={save} disabled={state !== "idle"} aria-label={`حفظ ${doc.title}`} className="rounded-full border border-border bg-background p-2 text-muted-foreground hover:border-primary hover:text-primary disabled:opacity-80">
+    <Button variant="outline" size="icon" onClick={save} disabled={state !== "idle"} aria-label={`حفظ ${doc.title}`} title={`حفظ ${doc.title}`} className="shrink-0 text-muted-foreground">
       {state === "busy" ? <Loader2 className="h-4 w-4 animate-spin" /> : state === "saved" ? <CheckCircle2 className="h-4 w-4 text-primary" /> : <Download className="h-4 w-4" />}
-    </button>
+    </Button>
   );
 }
 
@@ -44,8 +44,8 @@ function DocViewer({ doc, onClose }: { doc: BrandDoc; onClose: () => void }) {
       <div className="flex h-full max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-card" onClick={(e) => e.stopPropagation()}>
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-border p-2">
           <a href={docFile(doc)} download className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 font-semibold text-primary-foreground"><Download className="h-4 w-4" /> تحميل</a>
-          <h2 dir="ltr" className="min-w-0 truncate text-sm font-bold">{doc.title}</h2>
-          <button onClick={onClose} aria-label="إغلاق" className="rounded-full p-2 hover:bg-muted"><X className="h-5 w-5" /></button>
+          <h2 dir="auto" className="min-w-0 break-words text-sm font-bold">{doc.title}</h2>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="إغلاق"><X className="h-5 w-5" /></Button>
         </div>
         <div className="min-h-0 flex-1 overflow-auto"><PdfPages id={doc.id} url={docFile(doc)} cover={doc.cover ?? null} /></div>
       </div>
@@ -73,42 +73,24 @@ export function SaveAllDocs({ docs }: { docs: BrandDoc[] }) {
   );
 }
 
-export function BrandDocList({ docs, type, selectedModel }: { docs: BrandDoc[]; type: string; selectedModel?: string }) {
-  const [product, setProduct] = useState<string | null>(null);
+export function BrandDocList({ docs }: { docs: BrandDoc[] }) {
   const [open, setOpen] = useState<BrandDoc | null>(null);
-  useEffect(() => setProduct(null), [type]);
-  const products = productsFor(docs, type);
-  const list = docsFor(docs, type, product);
-  if (!list.length) return selectedModel ? (
-    <p className="py-12 text-center text-sm text-muted-foreground">لا توجد وثائق مطابقة لهذا الموديل في هذا القسم حالياً.</p>
-  ) : null;
-  const groups = products.filter((p) => !product || p === product).map((p) => [p, list.filter((d) => d.product === p)] as const).filter(([, l]) => l.length);
+  const labels: Record<string, string> = { datasheet: "المواصفات الفنية", manual: "دليل الاستخدام", guide: "تعليمات المنتج والتركيب", compatibility: "توافق الانفرترات", certificate: "شهادة اعتماد", warranty: "الضمان", firmware: "البرامج والتحديثات" };
+  if (!docs.length) return <p className="py-8 text-center text-sm text-muted-foreground">لا توجد وثائق مطابقة.</p>;
   return (
-    <section dir="ltr" className="mt-8 space-y-6">
-      {!selectedModel && products.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-2 sm:flex-wrap" aria-label="Models">
-          {products.map((p) => (
-            <Button key={p} size="sm" variant={product === p ? "default" : "outline"} onClick={() => setProduct(product === p ? null : p)} aria-pressed={product === p}>{p}</Button>
-          ))}
-        </div>
-      )}
-      {groups.map(([p, items]) => (
-        <div key={p}>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {items.map((d) => (
-              <div key={d.id} className="group relative overflow-hidden rounded-2xl border border-border bg-card transition hover:border-primary">
-                <button type="button" onClick={() => setOpen(d)} className="block w-full text-left">
-                  <div className="relative aspect-[3/4] bg-muted">
-                    {d.cover ? <img src={d.cover} alt={d.title} loading="lazy" decoding="async" className="h-full w-full object-contain" />
-                      : <div className="flex h-full items-center justify-center"><FileText className="h-12 w-12 text-muted-foreground" /></div>}
-                    <span className="absolute left-2 top-2 rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-bold text-white">{d.language.toUpperCase()}</span>
-                  </div>
-                  <div className="p-3 pr-12"><h4 className="line-clamp-3 break-all text-xs font-bold leading-snug group-hover:text-primary">{d.title}</h4></div>
-                </button>
-                <div className="absolute bottom-3 right-3"><SaveButton doc={d} /></div>
-              </div>
-            ))}
-          </div>
+    <section className="divide-y divide-border" aria-label="وثائق المنتج">
+      {docs.map((d) => (
+        <div key={d.id} className="flex items-center gap-2 py-3">
+          <Button variant="ghost" onClick={() => setOpen(d)} aria-label={`فتح ${d.title}`} className="h-auto min-w-0 flex-1 justify-start gap-3 whitespace-normal px-1 py-2 text-start">
+            <span className="flex h-16 w-12 shrink-0 items-center justify-center overflow-hidden rounded border border-border bg-muted">
+              {d.cover ? <img src={d.cover} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" /> : <FileText className="h-6 w-6 text-muted-foreground" />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="mb-1 block text-xs font-medium text-primary">{labels[d.doc_type] ?? "وثيقة"} · {d.language === "ar" ? "عربي" : d.language.toUpperCase()}</span>
+              <span dir="auto" className="block break-words text-right text-sm font-semibold leading-relaxed [overflow-wrap:anywhere]">{d.title}</span>
+            </span>
+          </Button>
+          <SaveButton doc={d} />
         </div>
       ))}
       {open && <DocViewer doc={open} onClose={() => setOpen(null)} />}
