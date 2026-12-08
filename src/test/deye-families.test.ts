@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { allDeyeDocuments, DEYE_FAMILIES, deyeModel } from "@/lib/deye-families";
+
+const cat = (title: string) => ({ id: title, title, keywords: "", language: "en", url: "", cover: null });
+
+describe("Deye families", () => {
+  it("mirrors the official single phase / three phase LV / HV split", () => {
+    expect(DEYE_FAMILIES.map((f) => f.id)).toEqual(["single-lv", "three-lv", "three-hv"]);
+  });
+  it("matches catalog titles exactly", () => {
+    expect(deyeModel("Deye 3-6K")).toBe("3-6K");
+    expect(deyeModel("دايا 7.6-12K")).toBe("7.6-12K");
+    expect(deyeModel("Deye 12-18K")).toBe("12-18K");
+    expect(deyeModel("Deye 8-15K")).toBe("8-15K");
+    expect(deyeModel("دايا 30-50K")).toBe("30-50K");
+    expect(deyeModel("SUN-29.9-50K-SG01HP3-EU-BM4")).toBe("30-50K");
+  });
+  it("never confuses neighbouring ranges", () => {
+    expect(deyeModel("Deye 6-12K")).toBeNull();
+    expect(deyeModel("Deye 2-6K")).toBeNull();
+  });
+  it("gives each product its catalog plus its official manual", () => {
+    for (const f of DEYE_FAMILIES) for (const m of f.models) expect(allDeyeDocuments([cat(`Deye ${m}`)], m)).toHaveLength(2);
+  });
+});
