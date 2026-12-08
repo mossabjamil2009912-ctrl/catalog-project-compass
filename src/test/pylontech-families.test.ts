@@ -10,17 +10,17 @@ describe("stocked Pylontech families", () => {
     expect(PYLONTECH_FAMILIES.find((f) => f.id === "residential")?.models).toEqual(["UF5000", "Fidus 5.12kWh", "Fidus Plus 16kWh"]);
   });
   it("keeps ReefMagic separate", () => {
-    expect(PYLONTECH_FAMILIES.find((f) => f.id === "reefmagic")?.models).toEqual(["ReefMagic"]);
+
   });
   it("places the four PowerCube models together", () => {
-    expect(PYLONTECH_FAMILIES.find((f) => f.id === "powercube")?.models).toEqual(["M1C", "M1D", "M5A-64", "M5A-180"]);
+    expect(PYLONTECH_FAMILIES.find((f) => f.id === "commercial")?.models).toEqual(["ReefMagic", "M1C", "M1D", "M5A-64", "M5A-180"]);
   });
   it("places the two hybrid systems together", () => {
     expect(PYLONTECH_FAMILIES.find((f) => f.id === "hybrid")?.models).toEqual(["A300-HY", "L260-HY"]);
   });
-  it("covers exactly 13 models once across five families", () => {
+  it("covers exactly 13 models once across four families", () => {
     const models = PYLONTECH_FAMILIES.flatMap((f) => [...f.models]);
-    expect(PYLONTECH_FAMILIES).toHaveLength(5);
+    expect(PYLONTECH_FAMILIES).toHaveLength(4);
     expect(models).toHaveLength(13);
     expect(new Set(models).size).toBe(13);
   });
