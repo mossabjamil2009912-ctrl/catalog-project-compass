@@ -118,7 +118,11 @@ function Index() {
     : isHithium
     ? HITHIUM_FAMILIES.map((f) => ({ ...f, models: f.models.filter((m) => allHithiumDocuments(langCatalogs, m).length > 0) })).filter((f) => f.models.length)
     : PYLONTECH_FAMILIES;
-  const selectedFamily = families.find((f) => f.id === family) ?? null;
+  // Inverter brands (Deye, Solis) skip the family bar and list capacities directly.
+  const flatModels = isSolis || isDeye;
+  const selectedFamily = flatModels
+    ? (families.length ? { id: "all", label: "", models: families.flatMap((f) => f.models) } : null)
+    : families.find((f) => f.id === family) ?? null;
   const { data: brandDocs = [], isPending: pylPending, isError: pylError, refetch: retryDocs } = useQuery({ ...brandDocsQuery, enabled: isPylontech });
   const docsPending = isPylontech && pylPending;
   const docsError = isPylontech && pylError;
@@ -220,12 +224,12 @@ function Index() {
       </div>
       {docsBrand && (
         <section className="-mt-4 mb-6 space-y-3 border-b border-border pb-4">
-          {selectedFamily && (
+          {selectedFamily && (!flatModels || model) && (
             <nav className="flex items-center justify-center gap-1 text-xs text-muted-foreground" aria-label="المسار">
               <button onClick={() => (model ? setModel(null) : setFamily(null))} className="rounded-full border border-border px-2.5 py-1 hover:text-primary">‹ رجوع</button>
               <button onClick={() => { setFamily(null); setModel(null); }} className="px-1 hover:text-primary">{cat}</button>
-              <span>›</span>
-              <button onClick={() => setModel(null)} className="px-1 hover:text-primary">{selectedFamily.label}</button>
+              {!flatModels && <><span>›</span>
+              <button onClick={() => setModel(null)} className="px-1 hover:text-primary">{selectedFamily.label}</button></>}
               {model && <><span>›</span><span dir="ltr" className="font-bold text-foreground">{model}</span></>}
             </nav>
           )}
