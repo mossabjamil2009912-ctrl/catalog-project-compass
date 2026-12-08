@@ -94,7 +94,6 @@ export function BrandDocList({ docs, type, selectedModel }: { docs: BrandDoc[]; 
       )}
       {groups.map(([p, items]) => (
         <div key={p}>
-          <h3 className="mb-3 text-sm font-bold text-primary">{p} <span className="font-normal text-muted-foreground">({items.length})</span></h3>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {items.map((d) => (
               <div key={d.id} className="group relative overflow-hidden rounded-2xl border border-border bg-card transition hover:border-primary">
