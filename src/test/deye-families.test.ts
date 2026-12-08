@@ -20,6 +20,13 @@ describe("Deye families", () => {
     expect(deyeModel("Deye 2-6K")).toBeNull();
   });
   it("gives each product its catalog plus its official manual", () => {
-    for (const f of DEYE_FAMILIES) for (const m of f.models) expect(allDeyeDocuments([cat(`Deye ${m}`)], m)).toHaveLength(2);
+    for (const f of DEYE_FAMILIES) for (const m of f.models) expect(allDeyeDocuments([cat(`Deye ${m}`)], m).length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+import { DEYE_OFFICIAL_DOCS as __docs, deyeModel as __model } from "@/lib/deye-families";
+describe("every official Deye document belongs to its own capacity", () => {
+  it.each(__docs.map((d) => [d.id, d] as const))("%s", (_id, d) => {
+    expect(d.supported_models?.every((m) => __model(m) === d.product)).toBe(true);
   });
 });

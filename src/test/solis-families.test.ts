@@ -18,9 +18,16 @@ describe("Solis families", () => {
     expect(solisModel("S6-EH1P(9.9-18)K03-NV-YD-L")).toBeNull();
   });
   it("gives each product its catalog plus official files", () => {
-    expect(allSolisDocuments([cat("Solis 5-8K")], "5-8K")).toHaveLength(4);
-    expect(allSolisDocuments([cat("Solis 30-60K"), cat("Solis 30-60K Manual")], "30-60K")).toHaveLength(4);
-    expect(allSolisDocuments([], "15-20K")).toHaveLength(3);
-    expect(allSolisDocuments([], "75-125K")).toHaveLength(3);
+    expect(allSolisDocuments([cat("Solis 5-8K")], "5-8K")).toHaveLength(6);
+    expect(allSolisDocuments([cat("Solis 30-60K"), cat("Solis 30-60K Manual")], "30-60K")).toHaveLength(7);
+    expect(allSolisDocuments([], "15-20K")).toHaveLength(6);
+    expect(allSolisDocuments([], "75-125K")).toHaveLength(5);
+  });
+});
+
+import { SOLIS_OFFICIAL_DOCS as __docs, solisModel as __model } from "@/lib/solis-families";
+describe("every official Solis document belongs to its own capacity", () => {
+  it.each(__docs.map((d) => [d.id, d] as const))("%s", (_id, d) => {
+    expect(d.supported_models?.every((m) => __model(m) === d.product)).toBe(true);
   });
 });

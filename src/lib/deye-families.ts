@@ -14,6 +14,32 @@ import d3050m from "@/assets/brand-docs/deye/d3050-manual.pdf.asset.json";
 import d3050c from "@/assets/brand-docs/deye/d3050-manual.webp.asset.json";
 import d6080m from "@/assets/brand-docs/deye/d6080-manual.pdf.asset.json";
 import d6080c from "@/assets/brand-docs/deye/d6080-manual.webp.asset.json";
+import d36_datasheet from "@/assets/brand-docs/deye/d36-datasheet.pdf.asset.json";
+import d36_datasheet_c from "@/assets/brand-docs/deye/d36-datasheet.webp.asset.json";
+import d36_declaration from "@/assets/brand-docs/deye/d36-declaration.pdf.asset.json";
+import d36_declaration_c from "@/assets/brand-docs/deye/d36-declaration.webp.asset.json";
+import d76_datasheet from "@/assets/brand-docs/deye/d76-datasheet.pdf.asset.json";
+import d76_datasheet_c from "@/assets/brand-docs/deye/d76-datasheet.webp.asset.json";
+import d76_declaration from "@/assets/brand-docs/deye/d76-declaration.pdf.asset.json";
+import d76_declaration_c from "@/assets/brand-docs/deye/d76-declaration.webp.asset.json";
+import d1218_datasheet from "@/assets/brand-docs/deye/d1218-datasheet.pdf.asset.json";
+import d1218_datasheet_c from "@/assets/brand-docs/deye/d1218-datasheet.webp.asset.json";
+import d1218_declaration from "@/assets/brand-docs/deye/d1218-declaration.pdf.asset.json";
+import d1218_declaration_c from "@/assets/brand-docs/deye/d1218-declaration.webp.asset.json";
+import d1420_datasheet from "@/assets/brand-docs/deye/d1420-datasheet.pdf.asset.json";
+import d1420_datasheet_c from "@/assets/brand-docs/deye/d1420-datasheet.webp.asset.json";
+import d1420_declaration from "@/assets/brand-docs/deye/d1420-declaration.pdf.asset.json";
+import d1420_declaration_c from "@/assets/brand-docs/deye/d1420-declaration.webp.asset.json";
+import d815_datasheet from "@/assets/brand-docs/deye/d815-datasheet.pdf.asset.json";
+import d815_datasheet_c from "@/assets/brand-docs/deye/d815-datasheet.webp.asset.json";
+import d3050_datasheet from "@/assets/brand-docs/deye/d3050-datasheet.pdf.asset.json";
+import d3050_datasheet_c from "@/assets/brand-docs/deye/d3050-datasheet.webp.asset.json";
+import d3050_declaration from "@/assets/brand-docs/deye/d3050-declaration.pdf.asset.json";
+import d3050_declaration_c from "@/assets/brand-docs/deye/d3050-declaration.webp.asset.json";
+import d6080_datasheet from "@/assets/brand-docs/deye/d6080-datasheet.pdf.asset.json";
+import d6080_datasheet_c from "@/assets/brand-docs/deye/d6080-datasheet.webp.asset.json";
+import d6080_declaration from "@/assets/brand-docs/deye/d6080-declaration.pdf.asset.json";
+import d6080_declaration_c from "@/assets/brand-docs/deye/d6080-declaration.webp.asset.json";
 
 /** Grouping mirrors deyeinverter.com: single phase LV, three phase LV, three phase HV / C&I. */
 export const DEYE_FAMILIES = [
@@ -46,6 +72,19 @@ export const DEYE_OFFICIAL_DOCS: BrandDoc[] = [
   { id: "deye-815-manual", doc_type: "manual", product: "8-15K", title: "SUN-(8-15)K-SG01HP3-US-AM2 — User Manual", language: "en", url: "https://www.deyeinverter.com/deyeinverter/2025/08/15/%E3%80%90b%E3%80%91manual_sun-8-15k-sg01hp3-us-am2_20250811_en.pdf", asset_url: d815m.url, cover: d815c.url, page_count: 51, supported_models: ["SUN-8-15K-SG01HP3-US-AM2"] },
   { id: "deye-3050-manual", doc_type: "manual", product: "30-50K", title: "SUN-(29.9-50)K-SG01HP3-EU-BM3/4 — User Manual (2026)", language: "en", url: "https://www.deyeinverter.com/deyeinverter/2026/05/18/rand/6181/%E3%80%90b%E3%80%91manual_sun-29.9-50k-sg01hp3-eu-bm4_20260224_en.pdf", asset_url: d3050m.url, cover: d3050c.url, page_count: 61, supported_models: ["SUN-29.9-50K-SG01HP3-EU-BM4"] },
   { id: "deye-6080-manual", doc_type: "manual", product: "60-80K", title: "SUN-(60-80)K-SG02HP3-EU-EM6 — User Manual (2026)", language: "en", url: "https://www.deyeinverter.com/deyeinverter/2026/01/30/rand/2680/%E3%80%90b%E3%80%91manual_sun-60-80k-sg02hp3-eu-em6_20260130_en.pdf", asset_url: d6080m.url, cover: d6080c.url, page_count: 63, supported_models: ["SUN-60-80K-SG02HP3-EU-EM6"] },
+  { id: "deye-d36-datasheet", doc_type: "datasheet", product: "3-6K", title: "SUN-(3-6)K-SG04LP1-EU — Datasheet (2026)", language: "en", url: "https://hqcdn.hqsmartcloud.com/deyeinverter/2026/09/14/BDatasheetSUN-3-6K-SG04LP120260911en.pdf", asset_url: d36_datasheet.url, cover: d36_datasheet_c.url, page_count: 2, supported_models: ["SUN-3-6K-SG04LP1-EU"] },
+  { id: "deye-d36-declaration", doc_type: "certificate", product: "3-6K", title: "SUN-(3-6)K-SG04LP1-EU — EU Declaration of Conformity", language: "en", url: "https://hqcdn.hqsmartcloud.com/deyeinverter/2026/08/13/HybridinverterEUDeclaration-SUN-3-6K-SG04LP1-EU-SM2SUN-3-6K-SG04LP1-EUSUN-5K-SG04LP1-BEDOC-DY260523002.pdf", asset_url: d36_declaration.url, cover: d36_declaration_c.url, page_count: 2, supported_models: ["SUN-3-6K-SG04LP1-EU"] },
+  { id: "deye-d76-datasheet", doc_type: "datasheet", product: "7.6-12K", title: "SUN-(7.6-12)K-SG02LP1-EU-AM2/AM3-P — Datasheet (2026)", language: "en", url: "https://hqcdn.hqsmartcloud.com/deyeinverter/2026/09/14/BDatasheetSUN-76-12KK-SG02LP1-EU-AM2-P20260911en.pdf", asset_url: d76_datasheet.url, cover: d76_datasheet_c.url, page_count: 2, supported_models: ["SUN-7.6-12K-SG02LP1-EU-AM3-P"] },
+  { id: "deye-d76-declaration", doc_type: "certificate", product: "7.6-12K", title: "SUN-(7.6-12)K-SG02LP1-EU-AM3-P — EU Declaration of Conformity", language: "en", url: "https://hqcdn.hqsmartcloud.com/deyeinverter/2026/08/13/HybridinverterEUDeclaration-SUN-5-12K-SG02LP1-EU-AM3SUN-76-12K-SG02LP1-EU-AM3-PDOC-DY260608001.pdf", asset_url: d76_declaration.url, cover: d76_declaration_c.url, page_count: 2, supported_models: ["SUN-7.6-12K-SG02LP1-EU-AM3-P"] },
+  { id: "deye-d1218-datasheet", doc_type: "datasheet", product: "12-18K", title: "SUN-(12-18)K-SG01LP1-EU-AM3-P — Datasheet (2026)", language: "en", url: "https://hqcdn.hqsmartcloud.com/deyeinverter/2026/09/14/BDatasheetSUN-12-18K-SG01LP1-EU-AM3-P20260911en.pdf", asset_url: d1218_datasheet.url, cover: d1218_datasheet_c.url, page_count: 2, supported_models: ["SUN-12-18K-SG01LP1-EU-AM3-P"] },
+  { id: "deye-d1218-declaration", doc_type: "certificate", product: "12-18K", title: "SUN-(12-18)K-SG01LP1-EU-AM3-P — EU Declaration of Conformity", language: "en", url: "https://hqcdn.hqsmartcloud.com/deyeinverter/2026/08/13/HybridinverterEUDeclaration-SUN-12-18K-SG01LP1-EU-AM3-PDOC-DY260525001.pdf", asset_url: d1218_declaration.url, cover: d1218_declaration_c.url, page_count: 2, supported_models: ["SUN-12-18K-SG01LP1-EU-AM3-P"] },
+  { id: "deye-d1420-datasheet", doc_type: "datasheet", product: "14-20K", title: "SUN-(14-20)K-SG05LP3-EU-SM2 — Datasheet (2026)", language: "en", url: "https://hqcdn.hqsmartcloud.com/deyeinverter/2026/09/14/BDatasheetSUN-14-20K-SG05LP3-EU-SM220260911en.pdf", asset_url: d1420_datasheet.url, cover: d1420_datasheet_c.url, page_count: 2, supported_models: ["SUN-14-20K-SG05LP3-EU-SM2"] },
+  { id: "deye-d1420-declaration", doc_type: "certificate", product: "14-20K", title: "SUN-(14-20)K-SG05LP3-EU-SM2 — EU Declaration of Conformity", language: "en", url: "https://hqcdn.hqsmartcloud.com/deyeinverter/2026/08/13/HybridinverterEUDeclaration-SUN-14-20K-SG05LP3-EU-SM2DOC-DY260608002.pdf", asset_url: d1420_declaration.url, cover: d1420_declaration_c.url, page_count: 2, supported_models: ["SUN-14-20K-SG05LP3-EU-SM2"] },
+  { id: "deye-d815-datasheet", doc_type: "datasheet", product: "8-15K", title: "SUN-(8-15)K-SG01HP3-US-AM2 — Datasheet (2026)", language: "en", url: "https://hqcdn.hqsmartcloud.com/deyeinverter/2026/10/07/BDatasheetSUN-8-15K-SG01HP3-US-AM220261007en.pdf", asset_url: d815_datasheet.url, cover: d815_datasheet_c.url, page_count: 2, supported_models: ["SUN-8-15K-SG01HP3-US-AM2"] },
+  { id: "deye-d3050-datasheet", doc_type: "datasheet", product: "30-50K", title: "SUN-(29.9-50)K-SG01HP3-EU-BM3/BM4 — Datasheet (2026)", language: "en", url: "https://hqcdn.hqsmartcloud.com/deyeinverter/2026/09/12/BDatasheetSUN-299-50K-SG01HP3-EU-BM420260911en.pdf", asset_url: d3050_datasheet.url, cover: d3050_datasheet_c.url, page_count: 2, supported_models: ["SUN-29.9-50K-SG01HP3-EU-BM4"] },
+  { id: "deye-d3050-declaration", doc_type: "certificate", product: "30-50K", title: "SUN-(29.9-50)K-SG01HP3-EU-BM4 — EU Declaration of Conformity", language: "en", url: "https://hqcdn.hqsmartcloud.com/deyeinverter/2026/08/13/HybridinverterEUDeclaration-SUN-299-50K-SG01HP3-EU-BM4DOC-DY260608004.pdf", asset_url: d3050_declaration.url, cover: d3050_declaration_c.url, page_count: 2, supported_models: ["SUN-29.9-50K-SG01HP3-EU-BM4"] },
+  { id: "deye-d6080-datasheet", doc_type: "datasheet", product: "60-80K", title: "SUN-(60-80)K-SG02HP3-EU-EM6 — Datasheet (2026)", language: "en", url: "https://hqcdn.hqsmartcloud.com/deyeinverter/2026/09/12/BDatasheetSUN-60-80K-SG02HP3-EU-EM620260911en.pdf", asset_url: d6080_datasheet.url, cover: d6080_datasheet_c.url, page_count: 2, supported_models: ["SUN-60-80K-SG02HP3-EU-EM6"] },
+  { id: "deye-d6080-declaration", doc_type: "certificate", product: "60-80K", title: "SUN-(60-80)K-SG02HP3-EU-EM6 — EU Declaration of Conformity", language: "en", url: "https://hqcdn.hqsmartcloud.com/deyeinverter/2026/08/13/HybridinverterEUDeclaration-SUN-60-80K-SG02HP3-EU-EM6DOC-DY260605002.pdf", asset_url: d6080_declaration.url, cover: d6080_declaration_c.url, page_count: 2, supported_models: ["SUN-60-80K-SG02HP3-EU-EM6"] },
 ];
 
 export function allDeyeDocuments(
