@@ -48,3 +48,4 @@ use the editor.
 - Preserve reviewed manual entries and their supported_models when refreshing manufacturer imports; reviewedManualsOnly selects the verified full-manual set for the manual view, so broad manufacturer classifications cannot substitute a different model's guide.
 - PDF pages use one tab-lifetime Blob URL from the bundled worker source; reopening a saved document must not depend on fetching a fresh worker over the network.
 - Keep stocked-family model aliases and exact document association in src/lib/pylontech-families.ts; why: family/model selection must use the same tested matching rules for catalogs and documents without substituting neighboring models.
+- Pylontech browsing is a three-step drill-down in src/routes/index.tsx (families → models → doc types), one bar visible at a time with back/breadcrumb; why: the user asked for a simple, light flow.

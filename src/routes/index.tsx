@@ -101,14 +101,14 @@ function Index() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string | null>(null);
   const [docType, setDocType] = useState<DocType>("datasheet");
-  const [family, setFamily] = useState<PylontechFamilyId>("rv12");
-  const [model, setModel] = useState<PylontechModel>("RV12100CH");
-  const selectedFamily = PYLONTECH_FAMILIES.find((f) => f.id === family) ?? PYLONTECH_FAMILIES[0];
+  const [family, setFamily] = useState<PylontechFamilyId | null>(null);
+  const [model, setModel] = useState<PylontechModel | null>(null);
+  const selectedFamily = PYLONTECH_FAMILIES.find((f) => f.id === family) ?? null;
   const docsBrand = cat === "Pylontech";
   const { data: brandDocs = [] } = useQuery({ ...brandDocsQuery, enabled: docsBrand });
-  const modelDocs = useMemo(() => docsForPylontechModel(brandDocs, model), [brandDocs, model]);
+  const modelDocs = useMemo(() => (model ? docsForPylontechModel(brandDocs, model) : []), [brandDocs, model]);
   const visibleDocs = modelDocs.filter((d) => !q.trim() || norm(`${d.title} ${d.product}`).includes(norm(q.trim())));
-  const showGrid = !docsBrand || docType === "datasheet";
+  const showGrid = !docsBrand || (!!model && docType === "datasheet");
   const [fuzzy, setFuzzy] = useState<string[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
   const fetchCatalog = useServerFn(getCatalog);
@@ -150,7 +150,7 @@ function Index() {
     } else if (brand) {
       list = list.filter((c) => matchesCatalogBrand(c, brand));
     }
-    if (docsBrand) list = list.filter((c) => pylontechModel(c.title) === model);
+    if (docsBrand) list = model ? list.filter((c) => pylontechModel(c.title) === model) : [];
     if (!q.trim()) return pairUp(list);
     const words = norm(q).split(/\s+/).filter(Boolean);
     const direct = list.filter((c) => {
@@ -195,7 +195,7 @@ function Index() {
       <div className="mb-8 flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:justify-center">
         <Chip active={!cat} onClick={() => setCat(null)}>الكل</Chip>
         {BRANDS.map((b) => (
-          <Chip key={b.name} active={cat === b.name} onClick={() => { setCat(b.name); setDocType("datasheet"); }}>
+          <Chip key={b.name} active={cat === b.name} onClick={() => { setCat(b.name); setDocType("datasheet"); setFamily(null); setModel(null); }}>
             {b.name}
           </Chip>
         ))}
@@ -203,28 +203,32 @@ function Index() {
         <Chip active={cat === MANUAL} onClick={() => setCat(MANUAL)}>{MANUAL}</Chip>
       </div>
       {docsBrand && (
-        <section className="-mt-4 mb-6 space-y-4 border-b border-border pb-5">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label="عائلات Pylontech">
-            {PYLONTECH_FAMILIES.map((f) => (
-              <Button key={f.id} variant={family === f.id ? "default" : "outline"}
-                aria-pressed={family === f.id}
-                onClick={() => { setFamily(f.id); setModel(f.models[0]); }}
-                className="h-auto min-h-16 flex-col gap-1 whitespace-normal px-2 py-2 text-center">
-                <span className="text-xs font-bold">{f.label}</span>
-                <span className="text-xs opacity-80">{f.description}</span>
-              </Button>
-            ))}
-          </div>
-          <div dir="ltr" className="flex flex-wrap justify-center gap-2" aria-label="موديلات Pylontech">
-            {selectedFamily.models.map((m) => (
-              <Button key={m} size="sm" variant={model === m ? "secondary" : "ghost"}
-                aria-pressed={model === m} onClick={() => setModel(m)} className="border border-border">
-                {m}
-              </Button>
-            ))}
-          </div>
-          <h2 dir="ltr" className="text-center text-lg font-bold">{model}</h2>
-        <div dir="ltr" className="flex flex-wrap justify-center gap-2" aria-label="Pylontech document types">
+        <section className="-mt-4 mb-6 space-y-3 border-b border-border pb-4">
+          {selectedFamily && (
+            <nav className="flex items-center justify-center gap-1 text-xs text-muted-foreground" aria-label="المسار">
+              <button onClick={() => (model ? setModel(null) : setFamily(null))} className="rounded-full border border-border px-2.5 py-1 hover:text-primary">‹ رجوع</button>
+              <button onClick={() => { setFamily(null); setModel(null); }} className="px-1 hover:text-primary">Pylontech</button>
+              <span>›</span>
+              <button onClick={() => setModel(null)} className="px-1 hover:text-primary">{selectedFamily.label}</button>
+              {model && <><span>›</span><span dir="ltr" className="font-bold text-foreground">{model}</span></>}
+            </nav>
+          )}
+          {!selectedFamily && (
+            <div className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center" aria-label="عائلات Pylontech">
+              {PYLONTECH_FAMILIES.map((f) => (
+                <Button key={f.id} size="sm" variant="outline" className="shrink-0" onClick={() => { setFamily(f.id); setModel(null); }}>{f.label}</Button>
+              ))}
+            </div>
+          )}
+          {selectedFamily && !model && (
+            <div dir="ltr" className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center" aria-label="موديلات Pylontech">
+              {selectedFamily.models.map((m) => (
+                <Button key={m} size="sm" variant="outline" className="shrink-0" onClick={() => { setModel(m); setDocType("datasheet"); }}>{m}</Button>
+              ))}
+            </div>
+          )}
+        {model && (
+        <div dir="ltr" className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center" aria-label="Pylontech document types">
           {DOC_TYPES.map((t) => (
             <Button
               key={t.id}
@@ -232,12 +236,13 @@ function Index() {
               variant={docType === t.id ? "default" : "outline"}
               onClick={() => setDocType(t.id)}
               aria-pressed={docType === t.id}
-              className="text-xs"
+              className="shrink-0 text-xs"
             >
               {t.label} ({t.id === "datasheet" && docType === "datasheet" && results.length ? results.length : modelDocs.filter((d) => d.doc_type === t.id).length})
             </Button>
           ))}
         </div>
+        )}
         </section>
       )}
 
@@ -285,7 +290,7 @@ function Index() {
           ))}
         </div>
       )}
-      {docsBrand && !(docType === "datasheet" && results.length > 0) && (
+      {docsBrand && model && !(docType === "datasheet" && results.length > 0) && (
         <BrandDocList key={`${model}-${docType}`} docs={visibleDocs} type={docType} selectedModel={model} />
       )}
       <CatalogViewer id={openId} cover={openCover} onClose={() => setOpenId(null)} />
