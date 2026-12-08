@@ -125,8 +125,8 @@ function Index() {
     : isHithium
     ? HITHIUM_FAMILIES.map((f) => ({ ...f, models: f.models.filter((m) => allHithiumDocuments(langCatalogs, m).length > 0) })).filter((f) => f.models.length)
     : PYLONTECH_FAMILIES;
-  // Inverter brands (Deye, Solis) skip the family bar and list capacities directly.
-  const flatModels = isSolis || isDeye || isLipower || isSuntech;
+  // Solis, HiTHIUM, Li Power and Suntech skip the family bar; Deye keeps single/three phase and list capacities directly.
+  const flatModels = isSolis || isHithium || isLipower || isSuntech;
   const selectedFamily = flatModels
     ? (families.length ? { id: "all", label: "", models: families.flatMap((f) => f.models) } : null)
     : families.find((f) => f.id === family) ?? null;

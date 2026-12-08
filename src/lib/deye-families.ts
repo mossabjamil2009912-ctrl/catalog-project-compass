@@ -42,11 +42,10 @@ import d6080_datasheet_c from "@/assets/brand-docs/deye/d6080-datasheet.webp.ass
 import d6080_declaration from "@/assets/brand-docs/deye/d6080-declaration.pdf.asset.json";
 import d6080_declaration_c from "@/assets/brand-docs/deye/d6080-declaration.webp.asset.json";
 
-/** Grouping mirrors deyeinverter.com: single phase LV, three phase LV, three phase HV / C&I. */
+/** Two phase bars (user request): single phase LV, then all three phase LV/HV/C&I series. */
 export const DEYE_FAMILIES = [
-  { id: "single-lv", label: "انفرترات سكنية أحادية الطور جهد منخفض", description: "Single phase LV 48V", models: ["3-6K", "7.6-12K", "12-18K"] },
-  { id: "three-lv", label: "انفرترات سكنية ثلاثية الطور جهد منخفض", description: "Three phase LV 48V", models: ["14-20K"] },
-  { id: "three-hv", label: "انفرترات ثلاثية الطور جهد عالي وتجارية", description: "Three phase HV / C&I", models: ["8-15K", "30-50K", "60-80K"] },
+  { id: "single", label: "سنجل فاز", description: "Single phase", models: ["3-6K", "7.6-12K", "12-18K"] },
+  { id: "three", label: "ثري فاز", description: "Three phase", models: ["14-20K", "8-15K", "30-50K", "60-80K"] },
 ] as const;
 
 export type DeyeModel = (typeof DEYE_FAMILIES)[number]["models"][number];

@@ -5,7 +5,7 @@ const cat = (title: string) => ({ id: title, title, keywords: "", language: "en"
 
 describe("Deye families", () => {
   it("mirrors the official single phase / three phase LV / HV split", () => {
-    expect(DEYE_FAMILIES.map((f) => f.id)).toEqual(["single-lv", "three-lv", "three-hv"]);
+    expect(DEYE_FAMILIES.map((f) => f.id)).toEqual(["single", "three"]);
   });
   it("matches catalog titles exactly", () => {
     expect(deyeModel("Deye 3-6K")).toBe("3-6K");

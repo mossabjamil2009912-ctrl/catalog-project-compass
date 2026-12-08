@@ -25,7 +25,7 @@ describe("reviewed product document lists", () => {
     expect(allHithiumDocuments([catalog(`HiTHIUM ${model}`)], model).filter((d) => d.doc_type === "datasheet")).toHaveLength(1);
   });
   it("preserves the genuinely different HeroEE 16 variants but removes the extra catalog", () => {
-    expect(allHithiumDocuments([catalog("HiTHIUM 16 LV")], "MaxPower 16").map((d) => d.id)).toEqual(["hithium-heroee16-2026-10", "hithium-heroee16-2026-05"]);
+    expect(allHithiumDocuments([catalog("HiTHIUM 16 LV")], "MaxPower 16").map((d) => d.id)).toEqual(["hithium-heroee16-2026-10", "hithium-heroee16-2026-05", "hithium-heroee16-install-manual", "hithium-heroee16-warranty"]);
   });
   it("removes the superseded Fidus PK revision but preserves the distinct EU and P variants", () => {
     const ids = allPylontechDocuments(manifest, [], "Fidus 5.12kWh").map((d) => d.id);
