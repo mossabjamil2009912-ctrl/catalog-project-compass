@@ -165,7 +165,7 @@ function Index() {
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-4 pb-28 pt-4">
       <header className="relative mb-4 text-center">
-        <PublishUrlSettings />
+        <PublishUrlSettings extra={<OfflineDownload ids={allIds} />} />
         <button
           onClick={cycleLang}
           aria-label="تبديل لغة الكتالوجات المعروضة بين العربية والإنجليزية"
@@ -179,7 +179,6 @@ function Index() {
           مكتبة <span className="text-[#e85d3a]">الكتالوجات</span>
         </h1>
         <p className="mt-2 text-muted-foreground">ابحث عن كتالوج المنتج</p>
-        <div className="mt-3"><OfflineDownload ids={allIds} /></div>
       </header>
 
       <div className="relative mx-auto mb-5 max-w-2xl">

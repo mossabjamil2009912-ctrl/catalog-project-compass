@@ -54,7 +54,7 @@ function DocViewer({ doc, onClose }: { doc: BrandDoc; onClose: () => void }) {
 }
 
 /** Separate from "save all catalogs" because the official files are large; counts only confirmed saves. */
-function SaveAllDocs({ docs }: { docs: BrandDoc[] }) {
+export function SaveAllDocs({ docs }: { docs: BrandDoc[] }) {
   const [p, setP] = useState<{ saved: number; done: number; failed: number } | null>(null);
   const run = async () => {
     let saved = 0, failed = 0, done = 0;
@@ -85,8 +85,6 @@ export function BrandDocList({ docs, type, selectedModel }: { docs: BrandDoc[]; 
   const groups = products.filter((p) => !product || p === product).map((p) => [p, list.filter((d) => d.product === p)] as const).filter(([, l]) => l.length);
   return (
     <section dir="ltr" className="mt-8 space-y-6">
-      <h2 className="text-right text-sm font-bold text-muted-foreground">الوثائق الرسمية من Pylontech ({list.length})</h2>
-      <div className="flex justify-end"><SaveAllDocs key={`${type}-${selectedModel ?? product ?? "all"}`} docs={list} /></div>
       {!selectedModel && products.length > 1 && (
         <div className="flex gap-2 overflow-x-auto pb-2 sm:flex-wrap" aria-label="Models">
           {products.map((p) => (
